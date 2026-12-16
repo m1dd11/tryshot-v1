@@ -1,4 +1,4 @@
--- Tryshot 使用者測試資料庫
+-- TryShot 使用者測試資料庫
 -- 用法：Supabase → SQL Editor → 整份貼上 → Run。重複執行不會清掉已有的資料。
 --
 -- 權限設計

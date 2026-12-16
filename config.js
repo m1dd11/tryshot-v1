@@ -1,4 +1,4 @@
-/* Tryshot 連線設定。欄位都可以留空，網站仍能操作。 */
+/* TryShot 連線設定。欄位都可以留空，網站仍能操作。 */
 window.TRYSHOT_CONFIG = {
   // Supabase：專案上方 Connect → Project URL
   SUPABASE_URL: 'https://yykjxlptffwqqurhooru.supabase.co',

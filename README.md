@@ -1,4 +1,4 @@
-# Tryshot V1
+# TryShot V1
 
 正式網址：https://tryshot.vercel.app （Vercel，推送到 main 會自動更新）
 
