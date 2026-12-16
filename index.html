@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tryshot V1</title>
+<meta name="claude:search" content="攝影器材先試再買的共享租借網站原型。可以搜尋與篩選相機和鏡頭、檢查卡口是否相容、問器材顧問、選日期與捷運站取件點並完成預約。黑白灰精品型錄風格，附使用者測試模式。A try-before-you-buy camera and lens rental website prototype in Traditional Chinese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#home" aria-label="Tryshot 首頁"><span class="logo-en">Tryshot</span></a>
+    <nav class="mainnav" aria-label="主要導覽">
+      <a href="#catalog" data-nav="catalog">器材</a>
+      <a href="#advisor" data-nav="advisor">器材顧問</a>
+      <a href="#how" data-nav="how">怎麼租</a>
+      <a href="#faq" data-nav="faq">常見問題</a>
+    </nav>
+    <div class="topact">
+      <a class="ico" href="#search" aria-label="搜尋器材">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </a>
+      <a class="ico" href="#saved" aria-label="收藏的器材">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/></svg>
+        <span class="dot" id="savedCount" hidden></span>
+      </a>
+      <a class="ico" href="#bookings" aria-label="我的預約">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="dot" id="bookCount" hidden></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-cols">
+      <div>
+        <h2>器材</h2>
+        <a href="#catalog" data-act="cat" data-type="camera">相機</a>
+        <a href="#catalog" data-act="cat" data-type="prime">定焦鏡</a>
+        <a href="#catalog" data-act="cat" data-type="zoom">變焦鏡</a>
+        <a href="#catalog" data-act="cat" data-type="cine">電影攝影機</a>
+        <a href="#catalog" data-act="cat" data-type="award">得獎機種</a>
+      </div>
+      <div>
+        <h2>取件點</h2>
+        <p>Tryshot 中山門市</p>
+        <p>捷運忠孝新生站 智慧櫃</p>
+        <p>捷運台北車站 智慧櫃</p>
+        <p>捷運公館站 智慧櫃</p>
+      </div>
+      <div>
+        <h2>服務</h2>
+        <a href="#how">怎麼租</a>
+        <a href="#advisor">器材顧問</a>
+        <a href="#faq">常見問題</a>
+        <a href="#bookings">我的預約</a>
+      </div>
+      <div>
+        <h2>聯絡我們</h2>
+        <p>02-2345-6789</p>
+        <p>hello@tryshot.example</p>
+        <p>每天 11:00 到 21:00</p>
+      </div>
+    </div>
+    <p class="giant" aria-hidden="true">Tryshot</p>
+    <div class="foot-base">
+      <p>本網站為「產品服務系統設計」課程原型，器材價格、取件點與聯絡資訊皆為假資料。</p>
+      <span style="display:flex;gap:20px"><a class="research" href="#join">參加使用者測試</a><a class="research" href="#test">研究者測試模式</a></span>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="快速導覽">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg>首頁</a>
+  <a href="#catalog" data-tab="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>器材</a>
+  <a href="#advisor" data-tab="advisor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>顧問</a>
+  <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/></svg>收藏</a>
+  <a href="#bookings" data-tab="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>預約</a>
+</nav>
+
+<div class="testpill" id="testpill" hidden>
+  <span class="tp-live">測試進行中</span>
+  <span class="tp-main"><button type="button" data-act="t-show">看任務</button><button type="button" data-act="t-stop">結束任務</button></span>
+  <span class="tp-ask" hidden>確定結束？<button type="button" data-act="t-stop-yes">結束</button><button type="button" data-act="t-stop-no">繼續</button></span>
+</div>
+<div class="taskpop" id="taskpop" hidden><p></p><button type="button" class="btn sm" data-act="t-show">收起任務</button></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
