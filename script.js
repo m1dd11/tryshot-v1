@@ -1,5 +1,5 @@
 /* Tryshot：攝影器材「先試再買」共享服務 V1 原型
-   所有器材、價格、取件點都是假資料。測試模式會記錄任務時間與操作，量表用 Google 表單填寫。 */
+   所有器材、價格、取件點都是假資料。測試模式會記錄任務時間與操作。 */
 {
 'use strict';
 
@@ -46,9 +46,8 @@ const FAQ=[
  ['不小心摔壞怎麼辦？','每筆預約都含基本保障。非人為的故障免費處理；人為損壞依維修費的 20% 計算，最多不超過押金。']
 ];
 const PROTO_VERSION='V1';
-/* 連線設定放在 config.js：Supabase 的網址與 Publishable Key，以及 Google 表單的連結。 */
+/* 連線設定放在 config.js：Supabase 的網址與 Publishable Key，打開網址時先顯示的頁面。 */
 const CFG=window.TRYSHOT_CONFIG||{};
-const FORM_URL=String(CFG.FORM_URL||'').trim();
 const TASK_TEXT='你有一台 Sony α7 IV（E 卡口）相機。12/26（六）晚上想去拍城市夜景，打算借一顆適合拍夜景的鏡頭。請用這個網站完成預約：12/25（五）取件、12/27（日）歸還，在捷運忠孝新生站取件，最後拿到取件碼。';
 const VNAME={home:'首頁',how:'首頁',faq:'首頁',catalog:'器材列表',search:'器材列表',advisor:'器材顧問',item:'器材頁',checkout:'確認預約',done:'預約完成',bookings:'我的預約',saved:'收藏'};
 
@@ -417,7 +416,7 @@ function vCheckout(){
 function vDone(){
   const b=S.booking;if(!b)return vBookings();
   return `<section class="band tight"><h1 class="h2">預約完成</h1><p class="lede">取件前一天會傳簡訊提醒你。到取件點出示 QR code，或輸入取件碼就能開櫃。</p>${ticket(b)}
-${T.pending?`<div class="surveycall"><p>任務完成，謝謝你！${formText}</p>${formBtn(' style="background:#fff;color:var(--ink);border-color:#fff"')}${T.mode==='lab'?'<a href="#finish" style="color:inherit">研究者筆記</a>':''}</div>`:`<div class="ctas"><a class="btn" href="#home">回首頁</a><a class="btn ghost" href="#catalog">繼續看器材</a></div>`}</section>`;
+${T.pending?`<div class="surveycall"><p>任務完成，謝謝你！</p>${T.mode==='lab'?'<a href="#finish" style="color:inherit">研究者筆記</a>':''}</div>`:`<div class="ctas"><a class="btn" href="#home">回首頁</a><a class="btn ghost" href="#catalog">繼續看器材</a></div>`}</section>`;
 }
 function vBookings(){
   const b=S.booking;if(!b)return emptyView('我的預約','還沒有預約','先挑一台想租的相機或鏡頭。','去看器材','#catalog');
@@ -441,17 +440,14 @@ function vTest(){
 <button class="btn" type="button" data-act="t-ready">下一步：顯示任務說明</button><a class="link" href="#results">看已收集的資料</a></div></section>`;
 }
 function vJoin(){
-  return `<section class="band tight"><p class="crumbs">Tryshot ${T.version} 使用者測試</p><h1 class="h2">幫忙測試這個網站</h1><p class="lede">先照任務操作網站，再填一份 Google 表單，全程大約 6 分鐘。測的是網站，不是你。</p>
+  return `<section class="band tight"><p class="crumbs">Tryshot ${T.version} 使用者測試</p><h1 class="h2">幫忙測試這個網站</h1><p class="lede">照下面的任務操作網站，大約 3 分鐘。測的是網站，不是你。</p>
 <div class="taskcard"><p class="note" style="margin:0 0 6px">你的任務</p><p class="big">${TASK_TEXT}</p><ol><li>按「開始任務」後開始計時，請像平常用網站一樣操作。</li><li>忘記任務時，按畫面左下角的「看任務」。</li><li>做不下去可以按「結束任務」，這也是有用的結果。</li><li>中途請不要重新整理頁面，紀錄會消失。</li></ol><button class="btn" type="button" data-act="p-start">開始任務</button></div>
-<p class="note" style="max-width:760px;margin-top:14px">網站會記錄操作時間、點擊和各頁停留時間，不記錄姓名或帳號。Google 表單會請你填學號，只用來確認沒有重複作答。資料只用於「產品服務系統設計」課程作業。</p></section>`;
+<p class="note" style="max-width:760px;margin-top:14px">網站會記錄操作時間、點擊和各頁停留時間，不記錄姓名或帳號。資料只用於「產品服務系統設計」課程作業。</p></section>`;
 }
-/* 任務結束後開 Google 表單；config.js 還沒填連結時只顯示文字 */
-const formText='最後請填寫 Google 表單，大約 3 分鐘。';
-const formBtn=(attr='')=>FORM_URL?`<a class="btn" href="${esc(FORM_URL)}" target="_blank" rel="noopener"${attr}>填寫 Google 表單</a>`:'';
 function vFinish(){
   const s=T.session;
   if(!s)return vJoin();
-  return `<section class="band tight"><h1 class="h2">謝謝你的操作</h1><p class="lede">${formText}請依照剛剛使用網站的感受作答，沒有對錯。</p>${FORM_URL?`<p style="margin:22px 0 0">${formBtn()}</p>`:''}
+  return `<section class="band tight"><h1 class="h2">謝謝你的操作</h1><p class="lede">任務已經結束，紀錄也存好了。</p>
 ${s.mode==='lab'?`<div class="taskcard"><h2 style="margin:0 0 6px;font-size:20px">研究者區</h2><p class="note" style="margin:0 0 14px">${esc(s.pid)}，${s.completed?'完成任務':'沒有完成任務'}，${s.success?'任務正確':'任務有誤'}，用時 ${s.durationSec} 秒。</p>
 <div class="field"><label for="obs">觀察筆記：卡住的地方、說過的話</label><textarea class="inp" id="obs">${esc(s.note||'')}</textarea></div>
 <div class="tools"><button class="btn sm" type="button" data-act="t-note">儲存筆記</button><a class="btn ghost sm" href="#test">下一位受測者</a><a class="btn ghost sm" href="#results">看所有結果</a></div></div>`:''}</section>`;
