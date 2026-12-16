@@ -1,5 +1,5 @@
 /* Tryshot：攝影器材「先試再買」共享服務 V1 原型
-   所有器材、價格、取件點都是假資料。測試模式會記錄任務時間、操作與問卷。 */
+   所有器材、價格、取件點都是假資料。測試模式會記錄任務時間與操作，量表用 Google 表單填寫。 */
 {
 'use strict';
 
@@ -46,14 +46,10 @@ const FAQ=[
  ['不小心摔壞怎麼辦？','每筆預約都含基本保障。非人為的故障免費處理；人為損壞依維修費的 20% 計算，最多不超過押金。']
 ];
 const PROTO_VERSION='V1';
-/* 連線設定放在 config.js：Supabase 的網址與 Publishable Key，以及問卷的「預先填入連結」。
-   問卷連結裡的 TESTCODE 會自動換成受測者的測試碼；留空時改用網站內建的問卷。 */
+/* 連線設定放在 config.js：Supabase 的網址與 Publishable Key，以及 Google 表單的連結。 */
 const CFG=window.TRYSHOT_CONFIG||{};
-const FORM_PREFILL=String(CFG.FORM_PREFILL_URL||'').trim();
+const FORM_URL=String(CFG.FORM_URL||'').trim();
 const TASK_TEXT='你有一台 Sony α7 IV（E 卡口）相機。12/26（六）晚上想去拍城市夜景，打算借一顆適合拍夜景的鏡頭。請用這個網站完成預約：12/25（五）取件、12/27（日）歸還，在捷運忠孝新生站取件，最後拿到取件碼。';
-const SUS=['當我想先試用相機或鏡頭時，我會願意使用 Tryshot 平台。','我覺得這個網站有不必要的複雜性。','我覺得這個網站容易使用。','我認為需要他人協助才能使用這個網站。','我覺得這個網站的各項功能整合良好。','我覺得這個網站有太多不一致的地方。','我認為大多數人都能很快學會使用這個網站。','我覺得這個網站使用起來很麻煩。','我對使用這個網站很有信心。','在開始使用這個網站前，我需要學習很多東西。'];
-/* UEQ-S 官方中文版詞對（ueq-online.org），由簡體轉成繁體 */
-const UEQ=[['礙手礙腳的','能提供輔助的'],['複雜的','簡單的'],['低效的','高效的'],['令人眼花繚亂的','一目了然的'],['乏味的','帶勁的'],['無趣的','有趣的'],['常規的','獨創的'],['傳統的','新穎的']];
 const VNAME={home:'首頁',how:'首頁',faq:'首頁',catalog:'器材列表',search:'器材列表',advisor:'器材顧問',item:'器材頁',checkout:'確認預約',done:'預約完成',bookings:'我的預約',saved:'收藏'};
 
 /* ---------- 小工具 ---------- */
@@ -160,15 +156,6 @@ function endTask(done){
   T.active=false;T.pending=true;showPill(false);saveSession(T.session);
 }
 
-/* 測試碼：把操作紀錄壓成一行，貼進問卷後就能還原。
-   TS1|版本|編號|裝置 m 手機 d 電腦|完成|正確|五項條件（卡口 夜景 取件 歸還 地點）|秒數|錯誤代碼|不相容提示|返回|點擊|各畫面秒數|器材|日期|取件點
-   錯誤代碼：D 沒選日期 L 沒選取件點 G 沒勾同意 N 聯絡資料空白；畫面代碼：H 首頁 C 列表 A 顧問 I 器材頁 K 確認預約 */
-const VCODE={'首頁':'H','器材列表':'C','器材顧問':'A','器材頁':'I','確認預約':'K'};
-function testCode(s){
-  const b=v=>v?1:0,c=s.checks,f=s.final;
-  const dw=s.dwell.filter(x=>VCODE[x.view]).map(x=>VCODE[x.view]+Math.round(x.sec)).join(' ');
-  return ['TS1',s.version,s.pid,s.device==='手機'?'m':'d',b(s.completed),b(s.success),[c.mount,c.night,c.start,c.end,c.loc].map(b).join(''),s.durationSec,s.errCodes.join(' ')||'0',s.warnings,s.backs,s.clicks,dw||'0',f?f.itemId:'none',f?f.start.slice(3)+'-'+f.end.slice(3):'none',f?f.locId:'none',...(s.sus?['Q'+s.sus.join('')+'-'+s.ueq.join(''),s.hardest.replace(/[|\s]+/g,' ')]:[])].join('|');
-}
 const newPid=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('');};
 
 /* ---------- 資料儲存：雲端資料庫＋本機備份 ---------- */
@@ -430,7 +417,7 @@ function vCheckout(){
 function vDone(){
   const b=S.booking;if(!b)return vBookings();
   return `<section class="band tight"><h1 class="h2">預約完成</h1><p class="lede">取件前一天會傳簡訊提醒你。到取件點出示 QR code，或輸入取件碼就能開櫃。</p>${ticket(b)}
-${T.pending?`<div class="surveycall"><p>任務完成，謝謝你！接下來請填一份簡短問卷。</p><a class="btn" href="#survey" style="background:#fff;color:var(--ink);border-color:#fff">填寫問卷</a></div>`:`<div class="ctas"><a class="btn" href="#home">回首頁</a><a class="btn ghost" href="#catalog">繼續看器材</a></div>`}</section>`;
+${T.pending?`<div class="surveycall"><p>任務完成，謝謝你！${formText}</p>${formBtn(' style="background:#fff;color:var(--ink);border-color:#fff"')}${T.mode==='lab'?'<a href="#finish" style="color:inherit">研究者筆記</a>':''}</div>`:`<div class="ctas"><a class="btn" href="#home">回首頁</a><a class="btn ghost" href="#catalog">繼續看器材</a></div>`}</section>`;
 }
 function vBookings(){
   const b=S.booking;if(!b)return emptyView('我的預約','還沒有預約','先挑一台想租的相機或鏡頭。','去看器材','#catalog');
@@ -454,41 +441,27 @@ function vTest(){
 <button class="btn" type="button" data-act="t-ready">下一步：顯示任務說明</button><a class="link" href="#results">看已收集的資料</a></div></section>`;
 }
 function vJoin(){
-  return `<section class="band tight"><p class="crumbs">Tryshot ${T.version} 使用者測試</p><h1 class="h2">幫忙測試這個網站</h1><p class="lede">先照任務操作網站，再填一份問卷，全程大約 6 分鐘。測的是網站，不是你。</p>
+  return `<section class="band tight"><p class="crumbs">Tryshot ${T.version} 使用者測試</p><h1 class="h2">幫忙測試這個網站</h1><p class="lede">先照任務操作網站，再填一份 Google 表單，全程大約 6 分鐘。測的是網站，不是你。</p>
 <div class="taskcard"><p class="note" style="margin:0 0 6px">你的任務</p><p class="big">${TASK_TEXT}</p><ol><li>按「開始任務」後開始計時，請像平常用網站一樣操作。</li><li>忘記任務時，按畫面左下角的「看任務」。</li><li>做不下去可以按「結束任務」，這也是有用的結果。</li><li>中途請不要重新整理頁面，紀錄會消失。</li></ol><button class="btn" type="button" data-act="p-start">開始任務</button></div>
-<p class="note" style="max-width:760px;margin-top:14px">網站會記錄操作時間、點擊和各頁停留時間，不記錄姓名或帳號。問卷會請你填學號，只用來確認沒有重複作答。資料只用於「產品服務系統設計」課程作業。</p></section>`;
+<p class="note" style="max-width:760px;margin-top:14px">網站會記錄操作時間、點擊和各頁停留時間，不記錄姓名或帳號。Google 表單會請你填學號，只用來確認沒有重複作答。資料只用於「產品服務系統設計」課程作業。</p></section>`;
 }
+/* 任務結束後開 Google 表單；config.js 還沒填連結時只顯示文字 */
+const formText='最後請填寫 Google 表單，大約 3 分鐘。';
+const formBtn=(attr='')=>FORM_URL?`<a class="btn" href="${esc(FORM_URL)}" target="_blank" rel="noopener"${attr}>填寫 Google 表單</a>`:'';
 function vFinish(){
   const s=T.session;
-  if(!s||s.mode!=='peer')return vJoin();
-  const code=testCode(s),box=`<div class="codebox"><code id="tcode">${esc(code)}</code><button class="btn ghost sm" type="button" data-act="p-copy">複製測試碼</button></div><div id="copyout"></div>`;
-  if(FORM_PREFILL)return `<section class="band tight"><h1 class="h2">剩最後一步：問卷</h1><p class="lede">謝謝你的操作。請依照剛剛的使用感受填寫問卷，大約 3 分鐘。</p>
-<div class="taskcard"><p class="big">按下面的按鈕開啟問卷，測試碼會自動填好。</p><p style="margin:0 0 22px"><a class="btn" href="${esc(FORM_PREFILL.replace('TESTCODE',encodeURIComponent(code)))}" target="_blank" rel="noopener">開啟問卷</a></p><p class="note" style="margin:0 0 8px">如果問卷的「測試碼」是空的，請複製這段貼上：</p>${box}</div></section>`;
-  if(s.status==='task')return vSurvey();
-  return `<section class="band tight"><h1 class="h2">謝謝你的參與！</h1><p class="lede">最後請複製下面的測試碼，傳給邀請你測試的同學，這樣才算完成。</p><div class="taskcard">${box}</div></section>`;
+  if(!s)return vJoin();
+  return `<section class="band tight"><h1 class="h2">謝謝你的操作</h1><p class="lede">${formText}請依照剛剛使用網站的感受作答，沒有對錯。</p>${FORM_URL?`<p style="margin:22px 0 0">${formBtn()}</p>`:''}
+${s.mode==='lab'?`<div class="taskcard"><h2 style="margin:0 0 6px;font-size:20px">研究者區</h2><p class="note" style="margin:0 0 14px">${esc(s.pid)}，${s.completed?'完成任務':'沒有完成任務'}，${s.success?'任務正確':'任務有誤'}，用時 ${s.durationSec} 秒。</p>
+<div class="field"><label for="obs">觀察筆記：卡住的地方、說過的話</label><textarea class="inp" id="obs">${esc(s.note||'')}</textarea></div>
+<div class="tools"><button class="btn sm" type="button" data-act="t-note">儲存筆記</button><a class="btn ghost sm" href="#test">下一位受測者</a><a class="btn ghost sm" href="#results">看所有結果</a></div></div>`:''}</section>`;
 }
 function vTask(){
   if(!T.pid)return vTest();
   return `<section class="band tight"><h1 class="h2">你的任務</h1><div class="taskcard"><p class="big">${TASK_TEXT}</p><ol><li>請像平常用網站一樣操作，可以邊做邊說出你在想什麼。</li><li>過程中研究者不會提示你。</li><li>覺得完成了，或想放棄，都可以直接告訴研究者。</li></ol><button class="btn" type="button" data-act="t-start">開始任務</button></div></section>`;
 }
-function vSurvey(){
-  const s=T.session;
-  if(s&&s.mode==='peer'&&(FORM_PREFILL||s.status!=='task'))return vFinish();
-  if(!s)return `<section class="band tight"><h1 class="h2">問卷</h1><p class="lede">目前沒有進行中的測試，請從研究者測試模式開始。</p><p><a class="btn" href="#test">研究者測試模式</a></p></section>`;
-  if(s.status!=='task')return `<section class="band tight"><h1 class="h2">謝謝你的參與！</h1><p class="lede">問卷已送出，請把裝置交回研究者。</p>
-<div class="taskcard"><h2 style="margin:0 0 6px;font-size:20px">研究者區</h2><p class="note" style="margin:0 0 14px">${esc(s.pid)}，${s.completed?'完成任務':'沒有完成任務'}，${s.success?'任務正確':'任務有誤'}，用時 ${s.durationSec} 秒，SUS ${s.susScore}，UEQ-S 整體 ${s.ueqAll}。</p>
-<div class="field"><label for="obs">觀察筆記：卡住的地方、說過的話</label><textarea class="inp" id="obs">${esc(s.note||'')}</textarea></div>
-<div class="tools"><button class="btn sm" type="button" data-act="t-note">儲存筆記</button><a class="btn ghost sm" href="#test">下一位受測者</a><a class="btn ghost sm" href="#results">看所有結果</a></div></div></section>`;
-  const sus=SUS.map((q,i)=>`<fieldset id="fs-sus${i}"><legend>${i+1}. ${q}</legend><div class="likert">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="sus${i}" value="${v}"><span>${v}</span></label>`).join('')}</div><div class="ends"><span>非常不同意</span><span>非常同意</span></div></fieldset>`).join('');
-  const ueq=UEQ.map(([l,r],i)=>`<fieldset id="fs-ueq${i}"><legend class="sr">第 ${i+1} 組：${l}或${r}</legend><div class="ueq"><span class="l" aria-hidden="true">${l}</span><div class="likert">${[1,2,3,4,5,6,7].map(v=>`<label><input type="radio" name="ueq${i}" value="${v}" aria-label="${v<4?'偏向'+l:v>4?'偏向'+r:'中間'}（${v}）"><span aria-hidden="true"></span></label>`).join('')}</div><span class="r" aria-hidden="true">${r}</span></div></fieldset>`).join('');
-  return `<section class="band tight"><h1 class="h2">使用感受問卷</h1><p class="lede">依照剛剛使用這個網站的感受作答，沒有對錯，大約需要 3 分鐘。</p>
-<form id="survey" novalidate><h2 style="font-size:20px;margin:32px 0 4px">第一部分：使用經驗</h2><p class="note" style="margin:0 0 8px">1 代表非常不同意，5 代表非常同意。</p>${sus}
-<h2 style="font-size:20px;margin:32px 0 4px">第二部分：整體印象</h2><p class="note" style="margin:0 0 8px">在兩個形容詞之間，選出最接近你感受的位置。</p>${ueq}
-<h2 style="font-size:20px;margin:32px 0 4px">第三部分</h2><fieldset id="fs-hard"><legend id="lg-hard">操作時最困難的是什麼？</legend><textarea class="inp" id="hardest" aria-labelledby="lg-hard" placeholder="如果沒有遇到困難，也可以寫「沒有」。"></textarea></fieldset>
-<div id="err-survey"></div><button class="btn" type="submit" style="margin-top:16px">送出問卷</button></form></section>`;
-}
 const yn=v=>v===true?'是':v===false?'否':'';
-const COLS=[['受測者','pid'],['版本','version'],['裝置','device'],['開始時間','startedAt'],['完成任務',s=>s.completed?'是':'否'],['任務正確',s=>s.success?'是':'否'],['完成時間（秒）','durationSec'],['驗證錯誤數','errors'],['不相容提示數','warnings'],['返回次數','backs'],['點擊數','clicks'],['最久停留畫面','longestView'],['卡口正確',s=>yn(s.checks?.mount)],['選了夜景鏡頭',s=>yn(s.checks?.night)],['取件日正確',s=>yn(s.checks?.start)],['歸還日正確',s=>yn(s.checks?.end)],['取件點正確',s=>yn(s.checks?.loc)],['預約器材',s=>s.final?.item||''],['預約日期',s=>s.final?`${s.final.start}–${s.final.end}`:''],['取件點',s=>s.final?.loc||''],...SUS.map((_,i)=>[`SUS${i+1}`,s=>s.sus?.[i]??'']),['SUS 分數','susScore'],...UEQ.map(([l,r],i)=>[`UEQ${i+1}（${l}－${r}）`,s=>s.ueq?.[i]??'']),['UEQ-S 實用','ueqPrag'],['UEQ-S 享樂','ueqHed'],['UEQ-S 整體','ueqAll'],['操作時最困難的是什麼','hardest'],['觀察筆記','note'],['各畫面停留秒數',s=>dwellText(s.dwell)],['紀錄編號','id']];
+const COLS=[['受測者','pid'],['版本','version'],['裝置','device'],['開始時間','startedAt'],['完成任務',s=>s.completed?'是':'否'],['任務正確',s=>s.success?'是':'否'],['完成時間（秒）','durationSec'],['驗證錯誤數','errors'],['不相容提示數','warnings'],['返回次數','backs'],['點擊數','clicks'],['最久停留畫面','longestView'],['卡口正確',s=>yn(s.checks?.mount)],['選了夜景鏡頭',s=>yn(s.checks?.night)],['取件日正確',s=>yn(s.checks?.start)],['歸還日正確',s=>yn(s.checks?.end)],['取件點正確',s=>yn(s.checks?.loc)],['預約器材',s=>s.final?.item||''],['預約日期',s=>s.final?`${s.final.start}–${s.final.end}`:''],['取件點',s=>s.final?.loc||''],['觀察筆記','note'],['各畫面停留秒數',s=>dwellText(s.dwell)],['紀錄編號','id']];
 function dwellText(d){return (Array.isArray(d)?d.map(x=>[x.view,x.sec]):Object.entries(d||{})).map(([v,s])=>`${v} ${s} 秒`).join('；');}
 const val=(s,c)=>typeof c[1]==='function'?c[1](s):(s[c[1]]??'');
 const csvCell=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
@@ -498,8 +471,8 @@ function vResults(){return `<section class="band tight"><p class="crumbs"><a hre
 function summaryRows(list){
   const vers=[...new Set(list.map(s=>s.version))].sort();
   return vers.map(v=>{
-    const a=list.filter(s=>s.version===v),done=a.filter(s=>s.completed),f=x=>Number.isFinite(x)?x.toFixed(1):'–',nums=k=>a.map(s=>s[k]).filter(x=>typeof x==='number');
-    return `<tr><td>${esc(v)}</td><td class="num">${a.length}</td><td class="num">${Math.round(done.length/a.length*100)}%</td><td class="num">${Math.round(a.filter(s=>s.success).length/a.length*100)}%</td><td class="num">${f(mean(done.map(s=>s.durationSec).filter(x=>typeof x==='number')))}</td><td class="num">${f(mean(nums('susScore')))}</td><td class="num">${f(mean(nums('ueqPrag')))}</td><td class="num">${f(mean(nums('ueqHed')))}</td><td class="num">${f(mean(nums('ueqAll')))}</td></tr>`;
+    const a=list.filter(s=>s.version===v),done=a.filter(s=>s.completed),f=x=>Number.isFinite(x)?x.toFixed(1):'–';
+    return `<tr><td>${esc(v)}</td><td class="num">${a.length}</td><td class="num">${Math.round(done.length/a.length*100)}%</td><td class="num">${Math.round(a.filter(s=>s.success).length/a.length*100)}%</td><td class="num">${f(mean(done.map(s=>s.durationSec).filter(x=>typeof x==='number')))}</td></tr>`;
   }).join('');
 }
 async function renderResults(){
@@ -507,10 +480,10 @@ async function renderResults(){
   const note=$('#rnote');if(!note)return;
   note.textContent=(warn?warn+' ':'')+(list.length?`共 ${list.length} 筆紀錄。`:'還沒有任何紀錄。');
   if(!list.length){$('#rbody').innerHTML=`<p><a class="btn" href="#test">開始第一位受測者</a></p>`;return;}
-  const rows=list.map(s=>`<tr><td>${esc(s.pid)}</td><td>${esc(s.version)}</td><td>${esc(s.device)}</td><td>${s.completed?'是':'否'}</td><td>${s.success?'是':'否'}</td><td class="num">${esc(s.durationSec??'')}</td><td class="num">${esc(s.errors??'')}</td><td class="num">${esc(s.warnings??'')}</td><td class="num">${esc(s.backs??'')}</td><td>${esc(s.longestView||'')}</td><td class="num">${esc(s.susScore??'')}</td><td class="num">${esc(s.ueqPrag??'')}</td><td class="num">${esc(s.ueqHed??'')}</td><td class="wrap">${esc(s.hardest||'')}</td><td class="wrap">${esc(s.note||'')}</td><td>${s._src==='cloud'?'雲端':'只在這台裝置'}</td><td><span id="del-${esc(s.id)}"><button class="link" type="button" data-act="r-del" data-id="${esc(s.id)}">刪除</button></span></td></tr>`).join('');
-  $('#rbody').innerHTML=`<h2 style="font-size:20px;margin:24px 0 10px">各版本摘要</h2><div class="scroll"><table class="rtable"><thead><tr><th>版本</th><th>人數</th><th>完成率</th><th>任務正確率</th><th>平均完成時間（秒）</th><th>SUS 平均</th><th>UEQ-S 實用</th><th>UEQ-S 享樂</th><th>UEQ-S 整體</th></tr></thead><tbody>${summaryRows(list)}</tbody></table></div>
+  const rows=list.map(s=>`<tr><td>${esc(s.pid)}</td><td>${esc(s.version)}</td><td>${esc(s.device)}</td><td>${s.completed?'是':'否'}</td><td>${s.success?'是':'否'}</td><td class="num">${esc(s.durationSec??'')}</td><td class="num">${esc(s.errors??'')}</td><td class="num">${esc(s.warnings??'')}</td><td class="num">${esc(s.backs??'')}</td><td>${esc(s.longestView||'')}</td><td class="wrap">${esc(s.note||'')}</td><td>${s._src==='cloud'?'雲端':'只在這台裝置'}</td><td><span id="del-${esc(s.id)}"><button class="link" type="button" data-act="r-del" data-id="${esc(s.id)}">刪除</button></span></td></tr>`).join('');
+  $('#rbody').innerHTML=`<h2 style="font-size:20px;margin:24px 0 10px">各版本摘要</h2><div class="scroll"><table class="rtable"><thead><tr><th>版本</th><th>人數</th><th>完成率</th><th>任務正確率</th><th>平均完成時間（秒）</th></tr></thead><tbody>${summaryRows(list)}</tbody></table></div>
 <div class="tools"><button class="btn sm" type="button" data-act="r-copy-csv">複製 CSV</button><button class="btn ghost sm" type="button" id="dlcsv" data-act="r-dl-csv"${DL?'':' hidden'}>下載 CSV</button><button class="btn ghost sm" type="button" data-act="r-copy-json">複製完整 JSON（含操作紀錄）</button></div><div id="copyout"></div>
-<h2 style="font-size:20px;margin:24px 0 10px">每位受測者</h2><div class="scroll"><table class="rtable"><thead><tr><th>受測者</th><th>版本</th><th>裝置</th><th>完成</th><th>正確</th><th>時間（秒）</th><th>驗證錯誤</th><th>不相容提示</th><th>返回</th><th>最久停留</th><th>SUS</th><th>UEQ 實用</th><th>UEQ 享樂</th><th>最困難的是什麼</th><th>筆記</th><th>存放位置</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+<h2 style="font-size:20px;margin:24px 0 10px">每位受測者</h2><div class="scroll"><table class="rtable"><thead><tr><th>受測者</th><th>版本</th><th>裝置</th><th>完成</th><th>正確</th><th>時間（秒）</th><th>驗證錯誤</th><th>不相容提示</th><th>返回</th><th>最久停留</th><th>筆記</th><th>存放位置</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 async function copyText(text,label){
   try{await navigator.clipboard.writeText(text);toast(label+'已複製');}
@@ -518,7 +491,7 @@ async function copyText(text,label){
 }
 
 /* ---------- 路由 ---------- */
-const VIEWS={home:vHome,how:vHome,faq:vHome,catalog:vCatalog,search:vCatalog,advisor:vAdvisor,item:vItem,checkout:vCheckout,done:vDone,bookings:vBookings,saved:vSaved,test:vTest,join:vJoin,finish:vFinish,task:vTask,survey:vSurvey,results:vResults};
+const VIEWS={home:vHome,how:vHome,faq:vHome,catalog:vCatalog,search:vCatalog,advisor:vAdvisor,item:vItem,checkout:vCheckout,done:vDone,bookings:vBookings,saved:vSaved,test:vTest,join:vJoin,finish:vFinish,task:vTask,results:vResults};
 const app=$('#app');let navFlag=false;
 function go(h){navFlag=true;if(location.hash==='#'+h){navFlag=false;render();}else location.hash=h;}
 function current(){const h=(location.hash||'#home').slice(1)||'home';return h.startsWith('item-')?['item',h.slice(5)]:[VIEWS[h]?h:'home',''];}
@@ -576,12 +549,11 @@ function act(el){
     case 'adv-quick':S.adv.subj=d.v;go('advisor');break;
     case 't-ready':T.pid=$('#tpid').value;T.device=$('#tdev').value;T.version=$('#tver').value||'V1';go('task');break;
     case 'p-start':T.mode='peer';T.pid=newPid();T.device=innerWidth<=760?'手機':'電腦';startTask();break;
-    case 'p-copy':copyText($('#tcode').textContent,'測試碼');break;
     case 't-start':T.mode='lab';startTask();break;
     case 't-show':{const p=$('#taskpop');p.hidden=!p.hidden;if(!p.hidden)log('task','打開任務說明');break;}
     case 't-stop':$('.tp-main').hidden=true;$('.tp-ask').hidden=false;break;
     case 't-stop-no':$('.tp-main').hidden=false;$('.tp-ask').hidden=true;break;
-    case 't-stop-yes':log('giveup','受測者放棄任務');endTask(false);go('survey');break;
+    case 't-stop-yes':log('giveup','受測者放棄任務');endTask(false);go('finish');break;
     case 't-note':if(T.session){T.session.note=$('#obs').value.trim();saveSession(T.session).then(()=>toast('筆記已儲存'));}break;
     case 'r-copy-csv':copyText(toCSV(resultList),'CSV ');break;
     case 'r-copy-json':copyText(JSON.stringify(resultList.map(({_src,...s})=>s),null,1),'JSON ');break;
@@ -614,19 +586,5 @@ document.addEventListener('input',e=>{
   S.f.q=e.target.value;refreshCatalog();
   clearTimeout(qTimer);qTimer=setTimeout(()=>log('search','搜尋：'+S.f.q),900);
 });
-document.addEventListener('submit',e=>{
-  if(e.target.id!=='survey')return;
-  e.preventDefault();
-  const f=e.target,miss=[];
-  const pick=(n,id)=>{const v=f.querySelector(`input[name="${n}"]:checked`);if(!v)miss.push(id);return v?+v.value:null;};
-  const sus=SUS.map((_,i)=>pick('sus'+i,'fs-sus'+i)),ueq=UEQ.map((_,i)=>pick('ueq'+i,'fs-ueq'+i));
-  const hard=$('#hardest').value.trim();if(!hard)miss.push('fs-hard');
-  $$('fieldset.miss').forEach(x=>x.classList.remove('miss'));
-  if(miss.length){miss.forEach(id=>document.getElementById(id).classList.add('miss'));setErr('err-survey',`還有 ${miss.length} 題沒有作答，已在題目左側用黑線標出。`);document.getElementById(miss[0]).scrollIntoView({block:'center',behavior:'smooth'});return;}
-  const susScore=sus.reduce((s,v,i)=>s+(i%2===0?v-1:5-v),0)*2.5,u=ueq.map(v=>v-4);
-  Object.assign(T.session,{sus,susScore,ueq,ueqPrag:+mean(u.slice(0,4)).toFixed(2),ueqHed:+mean(u.slice(4)).toFixed(2),ueqAll:+mean(u).toFixed(2),hardest:hard,status:'survey',surveyAt:new Date().toISOString()});
-  T.pending=false;saveSession(T.session);render();
-});
-
 render();
 }

@@ -49,7 +49,8 @@ revoke all on function public.save_session(uuid, jsonb) from public;
 grant execute on function public.save_session(uuid, jsonb) to anon, authenticated;
 
 -- 4. 結果表：把紀錄攤平，可以直接匯出 CSV
-create or replace view public.test_results
+drop view if exists public.test_results;
+create view public.test_results
 with (security_invoker = on)
 as
 select
@@ -74,10 +75,6 @@ select
   data->'final'->>'start'               as "取件日",
   data->'final'->>'end'                 as "歸還日",
   data->'final'->>'loc'                 as "取件點",
-  (data->>'susScore')::numeric          as "SUS_網站問卷",
-  (data->>'ueqPrag')::numeric           as "UEQS_實用_網站問卷",
-  (data->>'ueqHed')::numeric            as "UEQS_享樂_網站問卷",
-  data->>'hardest'                      as "最困難_網站問卷",
   id                                    as "紀錄編號"
 from public.test_sessions
 order by data->>'version', created_at;

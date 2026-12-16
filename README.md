@@ -19,7 +19,7 @@
 
 給同學的連結是網址後面加 `#join`：
 
-    https://你的帳號.github.io/tryshot-v1/#join
+    https://m1dd11.github.io/tryshot-v1/#join
 
 到這一步網站就能用，測試紀錄會自動存進 Supabase。
 
@@ -31,19 +31,19 @@
 
 Publishable Key 可以公開，**Secret Key 不行**，repo 是公開的。要在別的專案重建時，把 `setup.sql` 整份貼到 SQL Editor 執行，再更新 `config.js`。
 
-## 3. 接 Google 量表
+## 3. Google 表單
 
-1. 在 script.google.com 貼上 `tryshot-google-forms.gs`，執行 `createForms`。
-2. 把執行記錄裡 V1 的「預先填入連結」貼到 `config.js` 的 `FORM_PREFILL_URL`。
+量表用 Google 表單填寫，網站沒有內建問卷。
 
-填好後，同學做完任務會直接進到量表，測試碼自動帶入。
+1. 在 script.google.com 貼上 `tryshot-google-forms.gs`，執行 `createForm`。
+2. 把執行記錄裡的表單連結貼到 `config.js` 的 `FORM_URL`。任務完成頁會出現「填寫 Google 表單」按鈕。
 
 ## 4. 驗收
 
 - [ ] 用無痕視窗開 `#join` 連結，看得到任務說明
 - [ ] 手機和電腦各做完一次任務，拿到取件碼
 - [ ] Supabase → Table Editor → `test_results` 出現剛剛的紀錄
-- [ ] 按「開啟問卷」，量表的「測試碼」已經填好
+- [ ] 任務完成後按「填寫 Google 表單」，會開啟三頁量表
 - [ ] 刪掉自己試做的紀錄：Table Editor → `test_sessions`，勾選後刪除
 
 ## 資料與權限
