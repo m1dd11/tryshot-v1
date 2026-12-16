@@ -440,7 +440,7 @@ function vTest(){
 <button class="btn" type="button" data-act="t-ready">下一步：顯示任務說明</button><a class="link" href="#results">看已收集的資料</a></div></section>`;
 }
 function vJoin(){
-  return `<section class="band tight"><p class="crumbs">TryShot ${T.version} 使用者測試</p><h1 class="h2">非常感謝願意<span style="display:inline-block">幫忙測試這個網站</span></h1><p class="lede">請先閱讀下列描述的任務，並接著開始操作網站，約 3 分鐘內即可完成。</p>
+  return `<section class="band tight"><p class="crumbs">TryShot ${T.version} 使用者測試</p><h1 class="h2"><span style="display:inline-block">非常感謝願意</span><span style="display:inline-block">幫忙測試這個網站</span></h1><p class="lede">請先閱讀下列描述的任務，並接著開始操作網站，約 3 分鐘內即可完成。</p>
 <div class="taskcard"><p class="note" style="margin:0 0 6px">你的任務</p><p class="big">${TASK_TEXT}</p><ol><li>按「開始任務」後開始計時，請像平常用網站一樣操作。</li><li>忘記任務時，按畫面左下角的「看任務」。</li><li>做不下去可以按「結束任務」，這也是有用的結果。</li><li>中途請不要重新整理頁面，紀錄會消失。</li></ol><button class="btn" type="button" data-act="p-start">開始任務</button></div>
 <p class="note" style="max-width:760px;margin-top:14px">網站會記錄操作時間、點擊和各頁停留時間，不記錄姓名或帳號。資料只用於「產品服務系統設計」課程作業。</p></section>`;
 }
