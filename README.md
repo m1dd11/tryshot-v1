@@ -1,4 +1,8 @@
-# Tryshot V1：上線步驟
+# Tryshot V1
+
+正式網址：https://tryshot.vercel.app （Vercel，推送到 main 會自動更新）
+
+備用網址：https://m1dd11.github.io/tryshot-v1/ （GitHub Pages）
 
 課程「產品服務系統設計」的服務原型。原生 HTML、CSS、JavaScript，不用安裝套件，也不用建置。
 
@@ -17,9 +21,7 @@
 5. 到 Settings → Pages，Source 選 Deploy from a branch，Branch 選 `main`、資料夾選 `/ (root)`，按 Save。
 6. 等一兩分鐘，重新整理這一頁，上方會出現網址。
 
-給同學的連結是網址後面加 `#join`：
-
-    https://m1dd11.github.io/tryshot-v1/#join
+打開網址會直接顯示測試任務，由 `config.js` 的 `START_PAGE` 決定，改成 `'home'` 就會先開首頁。
 
 到這一步網站就能用，測試紀錄會自動存進 Supabase。
 
@@ -40,7 +42,7 @@ Publishable Key 可以公開，**Secret Key 不行**，repo 是公開的。要�
 
 ## 4. 驗收
 
-- [ ] 用無痕視窗開 `#join` 連結，看得到任務說明
+- [ ] 用無痕視窗開網址，看得到任務說明
 - [ ] 手機和電腦各做完一次任務，拿到取件碼
 - [ ] Supabase → Table Editor → `test_results` 出現剛剛的紀錄
 - [ ] 任務完成後按「填寫 Google 表單」，會開啟三頁量表
