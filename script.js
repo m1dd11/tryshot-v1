@@ -586,5 +586,7 @@ document.addEventListener('input',e=>{
   S.f.q=e.target.value;refreshCatalog();
   clearTimeout(qTimer);qTimer=setTimeout(()=>log('search','搜尋：'+S.f.q),900);
 });
+/* 網址後面沒有 # 時，先開 config.js 指定的頁面 */
+if(!location.hash&&VIEWS[CFG.START_PAGE])history.replaceState(null,'','#'+CFG.START_PAGE);
 render();
 }
