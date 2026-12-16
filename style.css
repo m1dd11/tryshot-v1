@@ -135,7 +135,7 @@ textarea.inp{min-height:110px;padding:12px;resize:vertical;line-height:1.5}
 .foot h2{margin:0 0 12px;font-size:14px;font-weight:600}
 .foot-cols a,.foot-cols p{display:block;margin:0 0 7px;color:#BDBDBD;text-decoration:none}
 .foot-cols a:hover{color:#fff}
-.giant{font-weight:900;font-size:clamp(80px,24vw,356px);line-height:1.16;letter-spacing:-.055em;text-align:right;margin:24px 0 10px}
+.giant{font-weight:900;font-size:clamp(68px,24vw,356px);line-height:1.16;letter-spacing:-.055em;text-align:right;padding-right:.055em;margin:24px 0 10px}
 .foot-base{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;border-top:1px solid #383838;padding-top:16px;font-size:13px;color:#9C9C9C}
 .foot-base p{margin:0}
 .research{color:#9C9C9C;min-height:32px;display:inline-flex;align-items:center}
